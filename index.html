@@ -1,55 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notes App</title>
-    <link rel="stylesheet" href="index.css">
+<meta charset="UTF-8">
+<meta name="viewport"content="width=device-width, initial-scale=1.0">
+<title>Notes App</title>
+<link rel="stylesheet" href="index.css">
 </head>
+
 <body>
 
-    <div class="layout">
+<div class="layout">
 
-        <aside class="sidebar">
+<aside class="sidebar">
 
-            <p class="welcome">Stay organized today ✨</p>
+<p class="welcome">Stay organized today ✨</p>
 
-            <div class="menu">
-                <button class="side-btn active">All Notes</button>
-                <button class="side-btn">Pinned</button>
-                <button class="side-btn">Completed</button>
-                <button class="side-btn">Tasks</button>
-                <button class="side-btn">Trash</button>
-                <button id="toggleTheme" class="side-btn">Dark Mode/Light Mode</button>
-            </div>
+<div class="menu">
+<button class="side-btn active">All Notes</button>
+<button class="side-btn">Pinned</button>
+<button class="side-btn">Completed</button>
+<button class="side-btn">Tasks</button>
+<button class="side-btn">Trash</button>
+<button id="toggleTheme" class="side-btn">Dark Mode/Light Mode</button>
+</div>
 
-        </aside>
+</aside>
 
-        <main class="content">
 
-            <header class="top-header">
-                <h1 class="page-title">My Notes</h1>
-                <input id="searchInput" type="text" placeholder="Search notes...">
-            </header>
+<main class="content">
 
-            <section id="noteInputSection">
-                <h3 class="section-title">Create a new note</h3>
-                <input id="noteTitle" type="text" placeholder="Title">
-                <textarea id="noteContent" placeholder="Write a note..."></textarea>
-                <input id="noteTag" type="text" placeholder="Tag">
-                <button id="addNote">Add Note</button>
-            </section>
+<header class="top-header">
+<h1 class="page-title">My Notes</h1>
+<input id="searchInput" type="text" placeholder="Search notes...">
+</header>
 
-            <h3 class="section-heading">Pinned</h3>
-            <div id="pinnedNotes" class="notes-grid"></div>
 
-            <h3 class="section-heading">All Notes</h3>
-            <div id="notesContainer" class="notes-grid"></div>
+<section id="noteInputSection">
+<h3 class="section-title">Create a new note</h3>
+<input id="noteTitle" placeholder="Title">
+<textarea id="noteContent" placeholder="Write a note..."></textarea>
+<input id="noteTag" placeholder="Tag">
+<button id="addNote">Add Note</button>
+</section>
 
-        </main>
 
-    </div>
+<h3 class="section-heading">Pinned</h3>
+<div id="pinnedNotes" class="notes-grid"></div>
 
-    <script src="app.js"></script>
+
+<h3 class="section-heading">All Notes</h3>
+<div id="notesContainer" class="notes-grid"></div>
+
+</main>
+
+</div>
+
+<script src="app.js"></script>
 </body>
 </html>

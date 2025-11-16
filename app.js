@@ -1,139 +1,120 @@
-let notes = JSON.parse(localStorage.getItem("notes")) || [];
-let trash = JSON.parse(localStorage.getItem("trash")) || [];
+let notes = JSON.parse(localStorage.getItem("notes"))||[]
+let trash = JSON.parse(localStorage.getItem("trash"))||[]
 
-const noteTitle = document.getElementById("noteTitle");
-const noteContent = document.getElementById("noteContent");
-const noteTag = document.getElementById("noteTag");
-const searchInput = document.getElementById("searchInput");
+const nt = document.getElementById("noteTitle")
+const nc = document.getElementById("noteContent")
+const tg = document.getElementById("noteTag")
+const si = document.getElementById("searchInput")
 
-const pinnedNotes = document.getElementById("pinnedNotes");
-const notesContainer = document.getElementById("notesContainer");
+const pinBox = document.getElementById("pinnedNotes")
+const mainBox = document.getElementById("notesContainer")
 
-let currentView = "all";
+let view = "all"
 
-// ADD NOTE
-document.getElementById("addNote").addEventListener("click", () => {
-    if (!noteTitle.value.trim() && !noteContent.value.trim()) return;
+document.getElementById("addNote").addEventListener("click",()=>{
+if(!nt.value.trim() && !nc.value.trim()) return
 
-    notes.push({
-        id: Date.now(),
-        title: noteTitle.value,
-        content: noteContent.value,
-        tag: (noteTag.value || "").toLowerCase(),
-        pinned: false,
-        completed: false
-    });
+notes.push({
+id:Date.now(),
+title:nt.value,
+content:nc.value,
+tag:(tg.value||"").toLowerCase(),
+pinned:false,completed:false
+})
 
-    saveData();
-    renderNotes();
+save()
+render()
+nt.value="";nc.value="";tg.value=""
+})
 
-    noteTitle.value = "";
-    noteContent.value = "";
-    noteTag.value = "";
-});
-
-function saveData() {
-    localStorage.setItem("notes", JSON.stringify(notes));
-    localStorage.setItem("trash", JSON.stringify(trash));
+function save(){
+localStorage.setItem("notes",JSON.stringify(notes))
+localStorage.setItem("trash",JSON.stringify(trash))
 }
 
-function renderNotes() {
-    pinnedNotes.innerHTML = "";
-    notesContainer.innerHTML = "";
+function render(){
 
-    let search = searchInput.value.toLowerCase();
+pinBox.innerHTML=""
+mainBox.innerHTML=""
 
-    let dataToShow = [];
+let q = si.value.toLowerCase()
 
-    if (currentView === "all") dataToShow = notes;
-    if (currentView === "pinned") dataToShow = notes.filter(n => n.pinned);
-    if (currentView === "completed") dataToShow = notes.filter(n => n.completed);
-    if (currentView === "tasks") dataToShow = notes.filter(n => n.tag === "task");
-    if (currentView === "trash") dataToShow = trash;
+let arr=[]
 
-    dataToShow = dataToShow.filter(n =>
-        n.title.toLowerCase().includes(search) ||
-        n.content.toLowerCase().includes(search)
-    );
+if(view==="all")arr=notes
+else if(view==="pinned")arr=notes.filter(a=>a.pinned)
+else if(view==="completed")arr=notes.filter(a=>a.completed)
+else if(view==="tasks")arr=notes.filter(a=>a.tag==="task")
+else if(view==="trash")arr=trash
 
-    dataToShow.forEach(n => {
-        const card = document.createElement("div");
-        card.className = "note-card";
+arr = arr.filter(a=>a.title.toLowerCase().includes(q)||a.content.toLowerCase().includes(q))
 
-        card.innerHTML = `
-            <h3 contenteditable="true" data-id="${n.id}" data-field="title">${n.title}</h3>
-            <p contenteditable="true" data-id="${n.id}" data-field="content">${n.content}</p>
-            <small>#${n.tag}</small>
-            ${currentView !== "trash" ? `
-                <input type="checkbox" class="check" ${n.completed ? "checked" : ""} onclick="toggleCompleted(${n.id})">
-                <span class="pin" onclick="togglePin(${n.id})">📌</span>
-                <span class="delete" onclick="deleteNote(${n.id})">Delete</span>
-            ` : ""}
-        `;
+arr.forEach(n=>{
+let d=document.createElement("div")
+d.className="note-card"
 
-        if (n.pinned && currentView === "all") pinnedNotes.appendChild(card);
-        else notesContainer.appendChild(card);
-    });
+d.innerHTML=`
+<h3 contenteditable="true" data-i="${n.id}" data-f="title">${n.title}</h3>
+<p contenteditable="true" data-i="${n.id}" data-f="content">${n.content}</p>
+<small>#${n.tag}</small>
+${view!=="trash"?
+`<input type="checkbox" ${n.completed?"checked":""} onchange="done(${n.id})">
+<span class="pin" onclick="pin(${n.id})">📌</span>
+<span class="delete" onclick="rem(${n.id})">Delete</span>`:""}
+`
 
-    enableEditing();
+if(n.pinned && view==="all") pinBox.appendChild(d)
+else mainBox.appendChild(d)
+})
+edit()
 }
 
-function enableEditing() {
-    document.querySelectorAll("[contenteditable]").forEach(el => {
-        el.addEventListener("input", () => {
-            let id = el.getAttribute("data-id");
-            let field = el.getAttribute("data-field");
-
-            let note = notes.find(n => n.id == id);
-            if (note) {
-                note[field] = el.innerText;
-                saveData();
-            }
-        });
-    });
+function edit(){
+document.querySelectorAll("[contenteditable]").forEach(e=>{
+e.addEventListener("input",()=>{
+let id=e.getAttribute("data-i")
+let f = e.getAttribute("data-f")
+let x=notes.find(a=>a.id==id)
+if(x){ x[f]=e.innerText; save() }
+})
+})
 }
 
-function deleteNote(id) {
-    const note = notes.find(n => n.id === id);
-    trash.push(note);
-    notes = notes.filter(n => n.id !== id);
-    saveData();
-    renderNotes();
+function rem(id){
+let x=notes.find(a=>a.id===id)
+if(x)trash.push(x)
+notes=notes.filter(a=>a.id!==id)
+save()
+render()
 }
 
-function togglePin(id) {
-    const note = notes.find(n => n.id === id);
-    note.pinned = !note.pinned;
-    saveData();
-    renderNotes();
+function pin(id){
+let x=notes.find(a=>a.id===id)
+x.pinned=!x.pinned; save(); render()
 }
 
-function toggleCompleted(id) {
-    const note = notes.find(n => n.id === id);
-    note.completed = !note.completed;
-    saveData();
-    renderNotes();
+function done(id){
+let x=notes.find(a=>a.id===id)
+x.completed=!x.completed; save(); render()
 }
 
-searchInput.addEventListener("input", renderNotes);
+si.addEventListener("input",render)
 
-document.querySelectorAll(".side-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-        document.querySelector(".side-btn.active")?.classList.remove("active");
-        btn.classList.add("active");
+document.querySelectorAll(".side-btn").forEach(b=>{
+b.addEventListener("click",()=>{
+document.querySelector(".side-btn.active")?.classList.remove("active")
+b.classList.add("active")
 
-        currentView = btn.innerText.toLowerCase().trim();
+let t = b.innerText.toLowerCase().trim()
+if(t==="all notes") view="all"
+else view=t
 
-        if (currentView === "dark mode") return;
+if(view!=="dark mode") render()
+})
+})
 
-        if (currentView === "all notes") currentView = "all";
+document.getElementById("toggleTheme").addEventListener("click",()=>{
+document.body.classList.toggle("dark")
+})
 
-        renderNotes();
-    });
-});
-
-document.getElementById("toggleTheme").addEventListener("click", () => {
-    document.body.classList.toggle("dark");
-});
-
-renderNotes();
+render()
